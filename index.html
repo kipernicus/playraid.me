@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlayrAid — Skip the Rulebook. Play the Game.</title>
+  <meta
+    name="description"
+    content="PlayrAid connects board game players with expert, on-demand instructors. Eliminate the rulebook slog and dive straight into heavy strategy and narrative games."
+  />
+
+  <!-- Open Graph / social preview -->
+  <meta property="og:title" content="PlayrAid — Skip the Rulebook. Play the Game." />
+  <meta
+    property="og:description"
+    content="On-demand board game instructors, matched to your table when game night needs them."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="PlayrAidLogo.png" />
+
+  <link rel="icon" type="image/png" href="PlayrAidLogo.png" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ===========================================================
+       Design tokens
+       =========================================================== */
+    :root {
+      /* Surfaces */
+      --bg: #12161a;
+      --bg-elev: #181d23;
+      --bg-elev-2: #1f262e;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+
+      /* Text */
+      --text: #f4f7fa;
+      --text-muted: #9aa7b4;
+      --text-dim: #6b7682;
+
+      /* Brand accent — sampled from the logo meeple */
+      --accent: #29a9e0;
+      --accent-bright: #46c0f2;
+      --accent-deep: #1b87b8;
+      --accent-soft: rgba(41, 169, 224, 0.12);
+
+      /* Effects */
+      --radius: 16px;
+      --radius-sm: 10px;
+      --radius-pill: 999px;
+      --shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.6);
+      --shadow-accent: 0 12px 32px -10px rgba(41, 169, 224, 0.5);
+      --maxw: 1120px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ===========================================================
+       Base
+       =========================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+        Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient background glow + faint hex grid */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(
+          900px 600px at 75% -10%,
+          rgba(41, 169, 224, 0.16),
+          transparent 60%
+        ),
+        radial-gradient(
+          700px 500px at 0% 20%,
+          rgba(41, 169, 224, 0.07),
+          transparent 55%
+        );
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(
+        ellipse 80% 60% at 50% 0%,
+        #000 30%,
+        transparent 75%
+      );
+      -webkit-mask-image: radial-gradient(
+        ellipse 80% 60% at 50% 0%,
+        #000 30%,
+        transparent 75%
+      );
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--maxw);
+      margin-inline: auto;
+      padding-inline: 24px;
+    }
+
+    /* ===========================================================
+       Buttons
+       =========================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      line-height: 1;
+      padding: 14px 24px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease),
+        background-color 0.25s var(--ease), border-color 0.25s var(--ease);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+      color: #061018;
+      box-shadow: var(--shadow-accent);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 40px -12px rgba(41, 169, 224, 0.7);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    /* ===========================================================
+       Header / Nav
+       =========================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: rgba(18, 22, 26, 0.72);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      height: 40px;
+      width: 40px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+
+    .brand .wordmark {
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand .wordmark span {
+      color: var(--accent-bright);
+    }
+
+    /* ===========================================================
+       Hero
+       =========================================================== */
+    .hero {
+      padding: clamp(56px, 9vw, 110px) 0 clamp(48px, 7vw, 84px);
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+      background: var(--accent-soft);
+      border: 1px solid rgba(41, 169, 224, 0.25);
+      padding: 7px 16px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 28px;
+    }
+
+    .eyebrow .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-bright);
+      box-shadow: 0 0 0 0 rgba(70, 192, 242, 0.6);
+      animation: pulse 2.4s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(70, 192, 242, 0.55); }
+      70% { box-shadow: 0 0 0 9px rgba(70, 192, 242, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(70, 192, 242, 0); }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 7vw, 4.75rem);
+      line-height: 1.04;
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      max-width: 16ch;
+      margin: 0 auto 22px;
+    }
+
+    .hero h1 .accent {
+      background: linear-gradient(120deg, var(--accent-bright), var(--accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero .subhead {
+      font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+      color: var(--text-muted);
+      max-width: 56ch;
+      margin: 0 auto 40px;
+    }
+
+    /* Signup form */
+    .signup {
+      max-width: 540px;
+      margin: 0 auto;
+      scroll-margin-top: 96px;
+    }
+
+    .signup-form {
+      display: flex;
+      gap: 10px;
+      padding: 8px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow);
+      transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+    }
+
+    .signup-form:focus-within {
+      border-color: var(--accent);
+      box-shadow: var(--shadow), 0 0 0 4px var(--accent-soft);
+    }
+
+    .signup-form input[type="email"] {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      padding: 0 18px;
+    }
+
+    .signup-form input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .signup-form .btn {
+      flex-shrink: 0;
+    }
+
+    .form-note {
+      margin-top: 16px;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+
+    .form-note::before {
+      content: "🔒 ";
+    }
+
+    .form-success {
+      display: none;
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      border: 1px solid rgba(41, 169, 224, 0.3);
+      color: var(--accent-bright);
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .form-success.show {
+      display: block;
+      animation: rise 0.4s var(--ease);
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===========================================================
+       Section scaffolding
+       =========================================================== */
+    section {
+      padding: clamp(56px, 8vw, 96px) 0;
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto clamp(40px, 6vw, 60px);
+    }
+
+    .section-head .kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.9rem, 4.5vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+
+    .section-head p {
+      margin-top: 14px;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    /* ===========================================================
+       How it works — cards
+       =========================================================== */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .card {
+      position: relative;
+      background: linear-gradient(180deg, var(--bg-elev), var(--bg-elev-2));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 34px 30px;
+      overflow: hidden;
+      transition: transform 0.3s var(--ease), border-color 0.3s var(--ease),
+        box-shadow 0.3s var(--ease);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        420px 220px at 50% -40%,
+        var(--accent-soft),
+        transparent 70%
+      );
+      opacity: 0;
+      transition: opacity 0.3s var(--ease);
+      pointer-events: none;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card .icon {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(41, 169, 224, 0.25);
+      margin-bottom: 22px;
+      font-size: 1.5rem;
+    }
+
+    .card .tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .card h3 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 12px;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    /* ===========================================================
+       Convention banner
+       =========================================================== */
+    .convention {
+      padding-top: 0;
+    }
+
+    .convention-inner {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius);
+      border: 1px solid rgba(41, 169, 224, 0.28);
+      background:
+        radial-gradient(
+          600px 300px at 100% 0%,
+          rgba(41, 169, 224, 0.18),
+          transparent 60%
+        ),
+        linear-gradient(180deg, var(--bg-elev), var(--bg-elev-2));
+      padding: clamp(32px, 5vw, 52px);
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+
+    .convention-inner .emoji {
+      font-size: clamp(2.5rem, 6vw, 3.5rem);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .convention-inner .copy {
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .convention-inner h3 {
+      font-size: clamp(1.4rem, 3.5vw, 1.9rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .convention-inner p {
+      color: var(--text-muted);
+      font-size: 1.02rem;
+      max-width: 60ch;
+    }
+
+    /* ===========================================================
+       Footer
+       =========================================================== */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .footer-brand img {
+      height: 28px;
+      width: 28px;
+      border-radius: 7px;
+    }
+
+    .copyright {
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+
+    .socials {
+      display: flex;
+      gap: 12px;
+    }
+
+    .socials a {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      transition: transform 0.25s var(--ease), color 0.25s var(--ease),
+        border-color 0.25s var(--ease), background-color 0.25s var(--ease);
+    }
+
+    .socials a:hover {
+      color: var(--accent-bright);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-3px);
+    }
+
+    .socials svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* ===========================================================
+       Responsive
+       =========================================================== */
+    @media (max-width: 860px) {
+      .cards {
+        grid-template-columns: 1fr;
+        max-width: 460px;
+        margin-inline: auto;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .nav .btn-ghost {
+        padding: 11px 18px;
+        font-size: 0.88rem;
+      }
+
+      .signup-form {
+        flex-direction: column;
+        border-radius: var(--radius);
+        padding: 10px;
+      }
+
+      .signup-form input[type="email"] {
+        padding: 14px 16px;
+      }
+
+      .signup-form .btn {
+        width: 100%;
+        padding: 15px 24px;
+      }
+
+      .convention-inner {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ============================ Header ============================ -->
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="#top" aria-label="PlayrAid home">
+        <img src="PlayrAidLogo.png" alt="PlayrAid logo" />
+        <span class="wordmark">Playr<span>Aid</span></span>
+      </a>
+      <a class="btn btn-ghost" href="#signup">Get Updates</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ============================ Hero ============================ -->
+    <section class="hero">
+      <div class="container">
+        <span class="eyebrow"><span class="dot"></span> Launching Soon</span>
+
+        <h1>Skip the Rulebook. <span class="accent">Play the Game.</span></h1>
+
+        <p class="subhead">
+          Connect with expert, on-demand board game instructors and eliminate
+          the rulebook slog — so your group dives straight into the good part.
+        </p>
+
+        <div class="signup" id="signup">
+          <form class="signup-form" id="waitlist-form" novalidate>
+            <input
+              type="email"
+              name="email"
+              placeholder="you@gamenight.com"
+              autocomplete="email"
+              aria-label="Email address"
+              required
+            />
+            <button type="submit" class="btn btn-primary">
+              Join the Waitlist
+            </button>
+          </form>
+          <p class="form-note">No spam. Just game night upgrades.</p>
+          <p class="form-success" id="form-success" role="status">
+            🎲 You're on the list! We'll be in touch before launch.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= How it works ========================= -->
+    <section id="how" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="kicker">How It Works</p>
+          <h2 id="how-title">One platform, every seat at the table</h2>
+          <p>
+            Whether you're hosting, teaching, or just trying to start, PlayrAid
+            gets the right expert to the right game.
+          </p>
+        </div>
+
+        <div class="cards">
+          <article class="card">
+            <div class="icon" aria-hidden="true">🎲</div>
+            <p class="tag">For Players</p>
+            <h3>Learn in Minutes</h3>
+            <p>
+              Skip hours of reading and setup. Let a pro guide your group through
+              your next heavy strategy or narrative game.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="icon" aria-hidden="true">💸</div>
+            <p class="tag">For Instructors</p>
+            <h3>Teach &amp; Earn</h3>
+            <p>
+              Turn your deep knowledge of complex board games into a flexible
+              side hustle by hosting learn-to-play sessions.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="icon" aria-hidden="true">🤝</div>
+            <p class="tag">At the Table</p>
+            <h3>Seamless Matching</h3>
+            <p>
+              An easy-to-use platform designed to get experts to your table
+              exactly when your game night needs them.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== Convention banner ===================== -->
+    <section class="convention" aria-labelledby="con-title">
+      <div class="container">
+        <div class="convention-inner">
+          <div class="emoji" aria-hidden="true">🎪</div>
+          <div class="copy">
+            <h3 id="con-title">Heading to SaltCon End of Summer?</h3>
+            <p>
+              Come visit the PlayrAid booth to see a live demo, meet the team,
+              and sign up for early beta access!
+            </p>
+          </div>
+          <a class="btn btn-primary" href="#signup">Reserve Beta Access</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================ Footer ============================ -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="PlayrAidLogo.png" alt="" aria-hidden="true" />
+        <span>PlayrAid</span>
+      </div>
+
+      <p class="copyright">© 2026 PlayrAid. All rights reserved.</p>
+
+      <nav class="socials" aria-label="Social links">
+        <a href="#" aria-label="PlayrAid on X">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z"/>
+          </svg>
+        </a>
+        <a href="#" aria-label="PlayrAid on Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5.5"/>
+            <circle cx="12" cy="12" r="4.5"/>
+            <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/>
+          </svg>
+        </a>
+        <a href="#" aria-label="PlayrAid on Discord">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.317 4.369A19.79 19.79 0 0 0 15.885 3c-.214.38-.463.892-.635 1.297a18.27 18.27 0 0 0-4.5 0A12.6 12.6 0 0 0 10.11 3a19.74 19.74 0 0 0-4.435 1.37C2.862 8.578 2.1 12.68 2.48 16.724a19.9 19.9 0 0 0 6.073 3.058c.49-.67.927-1.382 1.303-2.13-.715-.27-1.4-.604-2.045-.998.171-.126.34-.257.5-.392 3.927 1.837 8.18 1.837 12.06 0 .162.135.33.266.5.392-.646.394-1.332.728-2.047.998.376.748.812 1.46 1.303 2.13a19.86 19.86 0 0 0 6.075-3.058c.448-4.69-.766-8.756-3.885-12.355ZM9.34 14.236c-1.183 0-2.157-1.085-2.157-2.42 0-1.336.955-2.42 2.157-2.42 1.21 0 2.176 1.094 2.157 2.42 0 1.335-.955 2.42-2.157 2.42Zm5.32 0c-1.183 0-2.157-1.085-2.157-2.42 0-1.336.955-2.42 2.157-2.42 1.21 0 2.176 1.094 2.157 2.42 0 1.335-.946 2.42-2.157 2.42Z"/>
+          </svg>
+        </a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    // Waitlist form — wired for an API drop-in. Replace the body of
+    // submitToApi() with your real fetch() call when the backend is ready.
+    (function () {
+      var form = document.getElementById("waitlist-form");
+      var success = document.getElementById("form-success");
+      if (!form) return;
+
+      async function submitToApi(email) {
+        // Example for when the API exists:
+        // return fetch("/api/waitlist", {
+        //   method: "POST",
+        //   headers: { "Content-Type": "application/json" },
+        //   body: JSON.stringify({ email: email }),
+        // });
+        return Promise.resolve();
+      }
+
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var input = form.querySelector('input[type="email"]');
+        if (!input.checkValidity()) {
+          input.reportValidity();
+          return;
+        }
+        try {
+          await submitToApi(input.value);
+          form.reset();
+          success.classList.add("show");
+        } catch (err) {
+          alert("Something went wrong. Please try again.");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
